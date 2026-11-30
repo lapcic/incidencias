@@ -26,6 +26,21 @@ const TIPOS_INCIDENCIA = [
   'Otro'
 ];
 
+// Compatibilidad con incidencias antiguas que solo tienen fecha_incidencia.
+const obtenerFechaInicio = (inc) =>
+  String(inc?.fecha_inicio || inc?.fecha_incidencia || '').split(' ')[0];
+
+const obtenerFechaFin = (inc) =>
+  String(inc?.fecha_fin || inc?.fecha_incidencia || '').split(' ')[0];
+
+const obtenerPeriodoIncidencia = (inc) => {
+  const inicio = obtenerFechaInicio(inc);
+  const fin = obtenerFechaFin(inc);
+
+  if (!inicio) return '';
+  return inicio === fin ? inicio : `Del ${inicio} al ${fin}`;
+};
+
 export default function ListaIncidencias() {
   const [sesion, setSesion] = useState(null);
   const [incidencias, setIncidencias] = useState([]);
@@ -103,7 +118,9 @@ export default function ListaIncidencias() {
       tipo_incidencia: inc.tipo_incidencia,
       otro_descripcion: inc.otro_descripcion || '',
       justificacion: inc.justificacion,
-      fecha_incidencia: inc.fecha_incidencia,
+      fecha_inicio: obtenerFechaInicio(inc),
+      fecha_fin: obtenerFechaFin(inc),
+      fecha_incidencia: obtenerFechaInicio(inc),
       horario_incidencia: inc.horario_incidencia,
       observaciones: inc.observaciones || '',
       estado: inc.estado,
@@ -127,6 +144,16 @@ export default function ListaIncidencias() {
     e.preventDefault();
     if (!formEdicion) return;
 
+    if (!formEdicion.fecha_inicio || !formEdicion.fecha_fin) {
+      alert('Selecciona la fecha inicial y la fecha final.');
+      return;
+    }
+
+    if (formEdicion.fecha_fin < formEdicion.fecha_inicio) {
+      alert('La fecha final no puede ser anterior a la fecha inicial.');
+      return;
+    }
+
     const opciones = [];
     if (formEdicion.opcion1.nombre) opciones.push(formEdicion.opcion1);
     if (formEdicion.opcion2.nombre) opciones.push(formEdicion.opcion2);
@@ -136,7 +163,9 @@ export default function ListaIncidencias() {
       tipo_incidencia: formEdicion.tipo_incidencia,
       otro_descripcion: formEdicion.tipo_incidencia === 'Otro' ? formEdicion.otro_descripcion : null,
       justificacion: formEdicion.justificacion,
-      fecha_incidencia: formEdicion.fecha_incidencia,
+      fecha_incidencia: formEdicion.fecha_inicio,
+      fecha_inicio: formEdicion.fecha_inicio,
+      fecha_fin: formEdicion.fecha_fin,
       horario_incidencia: formEdicion.horario_incidencia,
       observaciones: formEdicion.observaciones,
       estado: formEdicion.validacion.autoriza_si ? 'Autorizada' : formEdicion.validacion.autoriza_no ? 'Rechazada' : 'Pendiente',
@@ -197,6 +226,7 @@ export default function ListaIncidencias() {
     const op1 = listaOpciones.find(o => o.numero_opcion == 1);
     const op2 = listaOpciones.find(o => o.numero_opcion == 2);
     const val = inc.validacion || {};
+    const periodoFecha = obtenerPeriodoIncidencia(inc);
 
     const renderFirmaImpresion = (firmaObj, tituloDefault) => {
       const tieneImagen = firmaObj?.firma && String(firmaObj.firma).startsWith('data:image');
@@ -266,7 +296,7 @@ export default function ListaIncidencias() {
           </div>
 
           <div class="grid-2">
-            <div class="green-box"><strong>Fecha de incidencia:</strong> ${inc.fecha_incidencia}</div>
+            <div class="green-box"><strong>Periodo de incidencia:</strong> ${periodoFecha}</div>
             <div class="green-box"><strong>Horario de incidencia:</strong> ${inc.horario_incidencia}</div>
           </div>
 
@@ -402,7 +432,7 @@ export default function ListaIncidencias() {
                   </td>
                   <td data-label="Fecha y horario">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <Calendar size={12} color="var(--text-sub)" /> {inc.fecha_incidencia}
+                      <Calendar size={12} color="var(--text-sub)" /> {obtenerPeriodoIncidencia(inc)}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-sub)', display: 'flex', alignItems: 'center', gap: '0.25rem', marginTop: '2px' }}>
                       <Clock size={12} /> {inc.horario_incidencia}
@@ -505,9 +535,27 @@ export default function ListaIncidencias() {
 
                   <div className="lapcic-fecha-horario-grid">
                     <div className="lapcic-green-box">
-                      <div className="lapcic-green-header">Fecha de incidencia</div>
+                      <div className="lapcic-green-header">Periodo de la incidencia</div>
                       <div className="lapcic-green-body">
-                        <input type="date" value={formEdicion.fecha_incidencia} onChange={(e) => setFormEdicion({ ...formEdicion, fecha_incidencia: e.target.value })} required />
+                        <div className="lapcic-field-row">
+                          <label>Desde:</label>
+                          <input
+                            type="date"
+                            value={formEdicion.fecha_inicio}
+                            onChange={(e) => setFormEdicion({ ...formEdicion, fecha_inicio: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div className="lapcic-field-row">
+                          <label>Hasta:</label>
+                          <input
+                            type="date"
+                            value={formEdicion.fecha_fin}
+                            min={formEdicion.fecha_inicio || undefined}
+                            onChange={(e) => setFormEdicion({ ...formEdicion, fecha_fin: e.target.value })}
+                            required
+                          />
+                        </div>
                       </div>
                     </div>
                     <div className="lapcic-green-box">
@@ -689,8 +737,8 @@ export default function ListaIncidencias() {
 
                 <div className="lapcic-fecha-horario-grid">
                   <div className="lapcic-green-box">
-                    <div className="lapcic-green-header">Fecha de incidencia</div>
-                    <div className="lapcic-green-body"><input type="text" value={incidenciaSeleccionada.fecha_incidencia || ''} readOnly style={{ textAlign: 'center', fontWeight: 700 }} /></div>
+                    <div className="lapcic-green-header">Periodo de incidencia</div>
+                    <div className="lapcic-green-body"><input type="text" value={obtenerPeriodoIncidencia(incidenciaSeleccionada)} readOnly style={{ textAlign: 'center', fontWeight: 700 }} /></div>
                   </div>
                   <div className="lapcic-green-box">
                     <div className="lapcic-green-header">Horario de incidencia</div>
@@ -818,4 +866,5 @@ export default function ListaIncidencias() {
       )}
     </div>
   );
+}
 }
