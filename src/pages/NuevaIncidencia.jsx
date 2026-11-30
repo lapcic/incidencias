@@ -26,7 +26,8 @@ export default function NuevaIncidencia() {
   const [tipoIncidencia, setTipoIncidencia] = useState('');
   const [otroDescripcion, setOtroDescripcion] = useState('');
   const [justificacion, setJustificacion] = useState('');
-  const [fechaIncidencia, setFechaIncidencia] = useState('');
+  const [fechaInicio, setFechaInicio] = useState('');
+  const [fechaFin, setFechaFin] = useState('');
   const [horarioIncidencia, setHorarioIncidencia] = useState('');
   const [observaciones, setObservaciones] = useState('');
 
@@ -98,7 +99,8 @@ export default function NuevaIncidencia() {
     setTipoIncidencia('');
     setOtroDescripcion('');
     setJustificacion('');
-    setFechaIncidencia('');
+    setFechaInicio('');
+    setFechaFin('');
     setHorarioIncidencia('');
     setObservaciones('');
     setOpcion1({ numero_opcion: 1, nombre: '', puesto: '', sucursal: '', horario: '' });
@@ -109,6 +111,16 @@ export default function NuevaIncidencia() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!fechaInicio || !fechaFin) {
+      alert('Selecciona la fecha inicial y la fecha final.');
+      return;
+    }
+
+    if (fechaFin < fechaInicio) {
+      alert('La fecha final no puede ser anterior a la fecha inicial.');
+      return;
+    }
+
     if (!idEmpleado) {
       alert('Por favor selecciona un colaborador.');
       return;
@@ -128,7 +140,9 @@ export default function NuevaIncidencia() {
       tipo_incidencia: tipoIncidencia,
       otro_descripcion: tipoIncidencia === 'Otro' ? otroDescripcion : null,
       justificacion,
-      fecha_incidencia: fechaIncidencia,
+    fecha_inicio: fechaInicio,
+    fecha_fin: fechaFin,
+    fecha_incidencia: fechaInicio,
       horario_incidencia: horarioIncidencia,
       observaciones,
       estado: validacion.autoriza_si ? 'Autorizada' : validacion.autoriza_no ? 'Rechazada' : 'Pendiente',
@@ -287,18 +301,55 @@ export default function NuevaIncidencia() {
           <textarea rows={3} value={justificacion} onChange={(e) => setJustificacion(e.target.value)} placeholder="Solicito permiso para ausentarme el día..." required />
         </div>
       </div>
+     
+          {/* 4. FECHA Y HORARIO DE INCIDENCIA */}
+          <div className="lapcic-fecha-horario-grid">
+            <div className="lapcic-green-box">
+              <div className="lapcic-green-header">
+                Periodo de la incidencia
+              </div>
 
-      {/* 4. FECHA Y HORARIO DE INCIDENCIA */}
-      <div className="lapcic-fecha-horario-grid">
-        <div className="lapcic-green-box">
-          <div className="lapcic-green-header">Fecha de incidencia</div>
-          <div className="lapcic-green-body"><input type="date" value={fechaIncidencia} onChange={(e) => setFechaIncidencia(e.target.value)} required /></div>
-        </div>
-        <div className="lapcic-green-box">
-          <div className="lapcic-green-header">Horario de incidencia</div>
-          <div className="lapcic-green-body"><input type="text" value={horarioIncidencia} onChange={(e) => setHorarioIncidencia(e.target.value)} placeholder="Ej. 7:30 A.M - 3:00 P.M" required /></div>
-        </div>
-      </div>
+              <div className="lapcic-green-body">
+                <div className="lapcic-field-row">
+                  <label>Desde:</label>
+                  <input
+                    type="date"
+                    value={fechaInicio}
+                    onChange={(e) => setFechaInicio(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="lapcic-field-row">
+                  <label>Hasta:</label>
+                  <input
+                    type="date"
+                    value={fechaFin}
+                    min={fechaInicio || undefined}
+                    onChange={(e) => setFechaFin(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="lapcic-green-box">
+              <div className="lapcic-green-header">
+                Horario de incidencia
+              </div>
+
+              <div className="lapcic-green-body">
+                <input
+                  type="text"
+                  value={horarioIncidencia}
+                  onChange={(e) => setHorarioIncidencia(e.target.value)}
+                  placeholder="Ej. 7:30 A.M - 3:00 P.M"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
 
       {/* 5. OPCIÓN DE CAMBIO 1 Y 2 */}
       <div className="opciones-cambio-container">
