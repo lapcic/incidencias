@@ -176,7 +176,7 @@ export default function Usuarios() {
               <th>Puesto</th>
               <th>Sucursal</th>
               <th>Horario</th>
-              <th>Fecha de Nacimiento</th>
+              <th>Fecha de Ingreso</th>
               <th style={{ textAlign: 'center' }}>Estado</th>
               <th style={{ textAlign: 'center' }}>Acciones</th>
             </tr>
