@@ -317,7 +317,7 @@ export default function Usuarios() {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Fecha de Nacimiento</label>
+                  <label className="form-label">Fecha de Ingreso</label>
                   <input
                     className="form-input"
                     type="date"
@@ -433,7 +433,7 @@ export default function Usuarios() {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Fecha de Nacimiento</label>
+                  <label className="form-label">Fecha de Ingreso</label>
                   <input
                     className="form-input"
                     type="date"
